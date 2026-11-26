@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ceia de Natal — RPG Festivo Interativo</title>
+  <!-- Tailwind CSS via CDN para layout fluido e responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes festivas e estilo arcade/RPG -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* Estilo base da página e fundo noturno festivo */
+    body {
+      font-family: 'Fredoka', sans-serif;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 10%, #1e1b4b 0%, #0f172a 55%, #050814 100%);
+      user-select: none;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* Painel estilo janela de RPG */
+    .rpg-panel {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 3px solid #fbbf24;
+      box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Botão tátil estilo jogo */
+    .rpg-btn {
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .rpg-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* Animação do boneco de neve feliz */
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-18px) rotate(-5deg) scale(1.04); }
+      50% { transform: translateY(0) rotate(0deg) scale(1); }
+      75% { transform: translateY(-12px) rotate(5deg) scale(1.04); }
+    }
+
+    /* Animação do boneco de neve bravo */
+    @keyframes angryShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-3.5deg); }
+      40% { transform: translateX(8px) rotate(3.5deg); }
+      60% { transform: translateX(-8px) rotate(-3.5deg); }
+      80% { transform: translateX(8px) rotate(3.5deg); }
+    }
+
+    .snowman-happy {
+      animation: happyJump 0.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    .snowman-angry {
+      animation: angryShake 0.22s linear infinite;
+      transform-origin: bottom center;
+    }
+
+    /* Fumaça quando o boneco fica bravo */
+    @keyframes steamPuff {
+      0% { opacity: 0.9; transform: scale(0.5) translate(0, 0); }
+      100% { opacity: 0; transform: scale(1.6) translate(var(--dx, 15px), -22px); }
+    }
+    .steam-particle {
+      animation: steamPuff 0.7s ease-out infinite;
+    }
+
+    .hand-btn {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .hand-btn:hover {
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95));
+      transform: scale(1.12);
+    }
+
+    /* Flutuação suave do trenó */
+    @keyframes sleighFly {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1.5deg); }
+    }
+    .sleigh-anim {
+      animation: sleighFly 3.2s ease-in-out infinite;
+    }
+
+    /* Pisca-pisca da árvore */
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1.2); }
+      50% { opacity: 0.3; transform: scale(0.85); }
+    }
+    .light-bulb {
+      animation: twinkle 1.2s infinite ease-in-out;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Duendes correndo pelo chão */
+    @keyframes elfRunRight {
+      0% { left: -95px; transform: scaleX(1) translateY(0px); }
+      25% { transform: scaleX(1) translateY(-8px); }
+      50% { transform: scaleX(1) translateY(0px); }
+      75% { transform: scaleX(1) translateY(-8px); }
+      100% { left: calc(100% + 95px); transform: scaleX(1) translateY(0px); }
+    }
+
+    @keyframes elfRunLeft {
+      0% { left: calc(100% + 95px); transform: scaleX(-1) translateY(0px); }
+      25% { transform: scaleX(-1) translateY(-8px); }
+      50% { transform: scaleX(-1) translateY(0px); }
+      75% { transform: scaleX(-1) translateY(-8px); }
+      100% { left: -95px; transform: scaleX(-1) translateY(0px); }
+    }
+
+    .elf-runner-right {
+      position: absolute;
+      animation: elfRunRight 9.5s linear infinite;
+    }
+    .elf-runner-left {
+      position: absolute;
+      animation: elfRunLeft 11.5s linear infinite;
+    }
+
+    /* Animação de mastigação */
+    @keyframes chewAnim {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(0.9) translateY(4px); }
+    }
+    .person-chewing {
+      animation: chewAnim 0.28s ease-in-out 5;
+    }
+
+    /* Movimento contínuo de vida nos convidados */
+    @keyframes guestIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(1.2deg); }
+    }
+    .guest-idle {
+      animation: guestIdle 2.4s ease-in-out infinite;
+    }
+
+    /* Celebração ao receber comida favorita */
+    @keyframes favoriteCelebration {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      25% { transform: translateY(-14px) scale(1.14) rotate(-6deg); }
+      50% { transform: translateY(-4px) scale(1.06) rotate(5deg); }
+      75% { transform: translateY(-12px) scale(1.12) rotate(-4deg); }
+    }
+    .person-celebrate {
+      animation: favoriteCelebration 0.75s ease-in-out;
+    }
+
+    /* Movimento do Papai Noel */
+    @keyframes santaWave {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      30% { transform: rotate(3deg) scale(1.03); }
+      70% { transform: rotate(-2deg) scale(0.99); }
+    }
+    .santa-lively {
+      animation: santaWave 2.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Animação ao abrir presente */
+    @keyframes giftPop {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.25) rotate(-10deg); }
+      60% { transform: scale(1.25) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .gift-opened-anim {
+      animation: giftPop 0.5s ease-out;
+    }
+
+    /* Balão de fala */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .speech-bubble {
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Texto flutuante de XP */
+    @keyframes xpFloat {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+    }
+    .xp-popup {
+      animation: xpFloat 1.25s ease-out forwards;
+      pointer-events: none;
+      text-shadow: 0 2px 0 #000, 0 0 8px rgba(251, 191, 36, 0.8);
+    }
+
+    /* Aurora no céu */
+    .aurora {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(99, 102, 241, 0.16), rgba(244, 63, 94, 0.14));
+      filter: blur(50px);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white relative flex flex-col justify-between">
+
+  <!-- Canvas para neve colorida caindo -->
+  <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Fundo estrelado e lua -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="aurora w-[130%] h-72 -top-12 -left-12 absolute rounded-full"></div>
+    <div class="absolute top-20 right-6 md:right-16 w-16 h-16 md:w-20 md:h-20 rounded-full bg-amber-100 shadow-[0_0_55px_rgba(254,243,199,0.85)] opacity-95"></div>
+  </div>
+
+  <!-- Cabeçalho estilo HUD de jogo -->
+  <header class="relative z-40 px-3 py-2.5 md:px-6 bg-slate-950/90 backdrop-blur-md border-b-4 border-amber-400 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 border-2 border-amber-200 flex items-center justify-center text-2xl shadow-md">
+          🎄
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-pixel text-xs sm:text-sm md:text-base text-amber-300 tracking-tight">
+              CEIA DE NATAL RPG
+            </h1>
+            <span id="spiritLevelBadge" class="bg-emerald-600 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md border border-emerald-300">
+              NV. 1
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[11px] font-bold text-sky-200">ESPÍRITO:</span>
+            <div class="w-32 sm:w-44 h-3.5 bg-slate-800 rounded-full p-0.5 border border-amber-400/60 overflow-hidden">
+              <div id="spiritBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-300 to-rose-400 transition-all duration-300" style="width: 20%;"></div>
+            </div>
+            <span id="scoreDisplay" class="font-pixel text-[10px] sm:text-xs text-amber-300">0 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="triggerSanta(true)" class="rpg-btn flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 border-2 border-amber-200 cursor-pointer">
+          <span>🎅</span>
+          <span class="hidden sm:inline">Ouvir Papai Noel</span>
+          <span class="sm:hidden">Ho Ho Ho!</span>
+        </button>
+
+        <button type="button" id="toggleMusicBtn" class="rpg-btn flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-b from-red-500 to-red-700 text-white border-2 border-red-300 cursor-pointer">
+          <span id="musicIcon">🔇</span>
+          <span id="musicLabel">Música: OFF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa de instruções rápidas -->
+  <div class="relative z-30 max-w-6xl mx-auto w-full px-3 mt-2.5">
+    <div class="bg-indigo-950/80 border-2 border-sky-400/50 rounded-2xl px-3 py-1.5 text-xs text-center text-sky-100 flex flex-wrap justify-center gap-x-4 gap-y-1 shadow-lg">
+      <span>🎯 <b>MISSÃO NATALINA:</b></span>
+      <span>⛄ Clique nas mãos do Boneco</span>
+      <span>🎅 Clique no Papai Noel (Ho Ho Ho!)</span>
+      <span>🎄 Clique na Árvore e Presentes</span>
+      <span>🍗 Sirva comida aos convidados!</span>
+    </div>
+  </div>
+
+  <!-- Área principal do cenário -->
+  <main class="relative z-20 flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 pt-2 pb-28 flex flex-col justify-between gap-5">
+
+    <!-- Linha superior: Papai Noel no trenó e Árvore falante com presentes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+
+      <!-- Papai Noel no trenó com rena -->
+      <div class="lg:col-span-6 flex flex-col items-center relative pt-4">
+        <div id="santaBubble" onclick="triggerSanta(true)" class="speech-bubble cursor-pointer mb-2 bg-white text-red-700 font-bold px-4 py-2 rounded-2xl shadow-xl border-4 border-red-600 relative text-sm sm:text-base md:text-lg flex items-center gap-2 hover:scale-105 transition">
+          <span class="text-xl">🔊</span>
+          <span id="santaText">🎅 "Ho! Ho! Ho! Feliz Natal a todos!"</span>
+          <div class="w-3.5 h-3.5 bg-white border-r-4 border-b-4 border-red-600 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+        </div>
+
+        <div id="santaSleigh" onclick="triggerSanta(true)" title="Clique para ouvir o Papai Noel falando Ho Ho Ho!" class="sleigh-anim cursor-pointer w-full max-w-[430px] transition-transform hover:scale-105 active:scale-95">
+          <svg viewBox="0 0 480 220" class="w-full h-auto drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]">
+            <ellipse cx="240" cy="130" rx="210" ry="62" fill="rgba(251, 191, 36, 0.14)" />
+            <path d="M265,112 Q325,130 375,105" stroke="#fbbf24" stroke-width="3" fill="none" stroke-dasharray="5 3" />
+
+            <!-- Rena -->
+            <g transform="translate(360, 62)">
+              <line x1="25" y1="68" x2="10" y2="92" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <line x1="35" y1="68" x2="25" y2="95" stroke="#92400e" stroke-width="5" stroke-linecap="round" />
+              <line x1="65" y1="66" x2="82" y2="88" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <line x1="72" y1="64" x2="90" y2="82" stroke="#92400e" stroke-width="5" stroke-linecap="round" />
+              <circle cx="14" cy="48" r="6" fill="#fef3c7" />
+              <ellipse cx="48" cy="54" rx="30" ry="18" fill="#92400e" />
+              <path d="M66,38 L76,58" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+              <circle cx="75" cy="58" r="5" fill="#facc15" />
+              <path d="M64,46 L76,22 L96,26 L92,42 L74,52 Z" fill="#b45309" />
+              <path d="M76,22 L72,4 M74,13 L65,9 M82,22 L86,5 M84,13 L93,9" stroke="#fde68a" stroke-width="3" stroke-linecap="round" />
+              <circle cx="83" cy="28" r="2.5" fill="#0f172a" />
+              <circle cx="98" cy="31" r="6" fill="#ef4444" />
+              <circle cx="97" cy="29" r="2" fill="#fca5a5" />
+            </g>
+
+            <!-- Saco de presentes -->
+            <path d="M55,125 C35,78 75,55 110,70 C135,80 130,125 115,135 Z" fill="#92400e" stroke="#78350f" stroke-width="3"/>
+            <rect x="72" y="58" width="20" height="20" rx="3" fill="#10b981" transform="rotate(-15 72 58)"/>
+            <rect x="92" y="55" width="18" height="18" rx="3" fill="#3b82f6" transform="rotate(12 92 55)"/>
+
+            <!-- Papai Noel -->
+            <g class="santa-lively">
+              <ellipse cx="175" cy="122" rx="42" ry="40" fill="#dc2626" />
+              <rect x="168" y="88" width="14" height="68" rx="6" fill="#f8fafc" />
+              <path d="M135,128 Q175,138 215,128" stroke="#1e293b" stroke-width="10" fill="none" />
+              <rect x="165" y="122" width="20" height="15" rx="3" fill="none" stroke="#fbbf24" stroke-width="4" />
+              <circle cx="175" cy="70" r="23" fill="#fed7aa" />
+              <circle cx="164" cy="73" r="4" fill="#fb7185" opacity="0.7" />
+              <circle cx="186" cy="73" r="4" fill="#fb7185" opacity="0.7" />
+              <circle cx="167" cy="65" r="2.8" fill="#1e293b" />
+              <circle cx="183" cy="65" r="2.8" fill="#1e293b" />
+              <path d="M150,72 C146,102 165,115 175,115 C185,115 204,102 200,72 C192,80 158,80 150,72 Z" fill="#ffffff" />
+              <ellipse id="santaMouth" cx="175" cy="82" rx="7" ry="6" fill="#991b1b" />
+              <path d="M156,76 Q166,71 175,77 Q184,71 194,76 Q184,82 175,78 Q166,82 156,76 Z" fill="#f1f5f9" />
+              <circle cx="175" cy="71" r="4.5" fill="#ef4444" />
+              <path d="M151,57 C155,30 192,28 206,50 C212,59 216,66 216,66 L198,59 Z" fill="#dc2626" />
+              <rect x="149" y="51" width="52" height="10" rx="5" fill="#ffffff" />
+              <circle cx="217" cy="67" r="6.5" fill="#ffffff" />
+              <path d="M206,100 Q234,80 244,64" stroke="#dc2626" stroke-width="15" stroke-linecap="round" fill="none" />
+              <circle cx="246" cy="61" r="8.5" fill="#ffffff" />
+            </g>
+
+            <!-- Trenó -->
+            <path d="M20,198 L275,198 C302,198 315,180 302,164 C294,156 282,162 287,172" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" fill="none" />
+            <line x1="78" y1="172" x2="78" y2="198" stroke="#f59e0b" stroke-width="6" />
+            <line x1="215" y1="172" x2="215" y2="198" stroke="#f59e0b" stroke-width="6" />
+            <path d="M32,108 C29,154 52,176 98,176 L238,176 C268,176 280,144 268,122 C248,128 228,138 202,138 L115,138 C82,138 64,105 32,108 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="4" />
+            <path d="M52,148 Q108,164 168,152 T260,145" stroke="#fcd34d" stroke-width="3.5" fill="none" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Árvore de Natal falante e presentes -->
+      <div class="lg:col-span-6 flex flex-col items-center relative">
+        <div id="treeBubble" onclick="triggerTree()" class="speech-bubble cursor-pointer mb-1 bg-emerald-50 text-emerald-950 font-bold px-4 py-2 rounded-2xl shadow-xl border-4 border-emerald-500 relative text-sm sm:text-base md:text-lg flex items-center gap-2 hover:scale-105 transition">
+          <span class="text-xl">🎄</span>
+          <span id="treeText">"Feliz Natal! Clique em mim ou nos presentes!"</span>
+          <div class="w-3.5 h-3.5 bg-emerald-50 border-r-4 border-b-4 border-emerald-500 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+        </div>
+
+        <div onclick="triggerTree()" title="Clique na Árvore Falante!" class="cursor-pointer w-full max-w-[320px] transition-transform hover:scale-[1.03] active:scale-95 relative">
+          <svg viewBox="0 0 320 325" class="w-full h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]">
+            <rect x="140" y="265" width="40" height="45" rx="6" fill="#78350f" />
+            <polygon points="160,110 42,270 278,270" fill="#065f46" />
+            <polygon points="160,72 62,208 258,208" fill="#047857" />
+            <polygon points="160,32 85,145 235,145" fill="#10b981" />
+            <path d="M110,120 Q160,140 210,120" stroke="#fcd34d" stroke-width="3.5" fill="none" stroke-dasharray="6 4"/>
+            <path d="M82,185 Q160,212 238,185" stroke="#fcd34d" stroke-width="3.5" fill="none" stroke-dasharray="6 4"/>
+            <path d="M58,248 Q160,278 262,248" stroke="#fcd34d" stroke-width="3.5" fill="none" stroke-dasharray="6 4"/>
+
+            <circle cx="132" cy="105" r="6.5" fill="#f43f5e" class="light-bulb" style="animation-delay: 0s;" />
+            <circle cx="188" cy="110" r="6.5" fill="#38bdf8" class="light-bulb" style="animation-delay: 0.3s;" />
+            <circle cx="160" cy="136" r="6.5" fill="#facc15" class="light-bulb" style="animation-delay: 0.6s;" />
+            <circle cx="108" cy="170" r="7.5" fill="#a855f7" class="light-bulb" style="animation-delay: 0.2s;" />
+            <circle cx="160" cy="180" r="7.5" fill="#fb7185" class="light-bulb" style="animation-delay: 0.5s;" />
+            <circle cx="212" cy="172" r="7.5" fill="#34d399" class="light-bulb" style="animation-delay: 0.8s;" />
+            <circle cx="85" cy="235" r="8.5" fill="#facc15" class="light-bulb" style="animation-delay: 0.1s;" />
+            <circle cx="135" cy="245" r="8.5" fill="#38bdf8" class="light-bulb" style="animation-delay: 0.4s;" />
+            <circle cx="188" cy="242" r="8.5" fill="#f43f5e" class="light-bulb" style="animation-delay: 0.7s;" />
+            <circle cx="238" cy="232" r="8.5" fill="#c084fc" class="light-bulb" style="animation-delay: 1s;" />
+
+            <!-- Rostinho da árvore -->
+            <circle cx="144" cy="156" r="4.5" fill="#022c22" />
+            <circle cx="176" cy="156" r="4.5" fill="#022c22" />
+            <circle cx="145.5" cy="154.5" r="1.6" fill="#ffffff" />
+            <circle cx="177.5" cy="154.5" r="1.6" fill="#ffffff" />
+            <path d="M150,166 Q160,178 170,166" stroke="#022c22" stroke-width="3.5" stroke-linecap="round" fill="#ef4444" />
+
+            <!-- Estrela -->
+            <polygon points="160,4 168,22 188,24 173,37 177,56 160,46 143,56 147,37 132,24 152,22" fill="#facc15" stroke="#fef08a" stroke-width="2" class="light-bulb" />
+          </svg>
+
+          <!-- Presentes embaixo da árvore -->
+          <div class="flex items-end justify-center gap-2.5 -mt-8 relative z-10 px-2">
+            <button type="button" onclick="openGift(event, this, '🧸 Ursinho de Pelúcia Mágico', 150)" class="rpg-btn relative w-14 h-14 bg-rose-500 rounded-xl border-2 border-rose-200 flex items-center justify-center cursor-pointer hover:scale-110 transition">
+              <div class="w-3 h-full bg-amber-300 absolute"></div>
+              <div class="h-3 w-full bg-amber-300 absolute"></div>
+              <span class="relative z-10 text-sm -mt-13 drop-shadow">🎀</span>
+            </button>
+
+            <button type="button" onclick="openGift(event, this, '🚂 Trem Expresso Polar', 200)" class="rpg-btn relative w-16 h-16 bg-sky-500 rounded-xl border-2 border-sky-200 flex items-center justify-center cursor-pointer hover:scale-110 transition">
+              <div class="w-3.5 h-full bg-rose-400 absolute"></div>
+              <div class="h-3.5 w-full bg-rose-400 absolute"></div>
+              <span class="relative z-10 text-base -mt-15 drop-shadow">🎀</span>
+            </button>
+
+            <button type="button" onclick="openGift(event, this, '🎮 Console Retrô Natalino', 250)" class="rpg-btn relative w-14 h-12 bg-amber-400 rounded-xl border-2 border-amber-100 flex items-center justify-center cursor-pointer hover:scale-110 transition">
+              <div class="w-3 h-full bg-emerald-600 absolute"></div>
+              <div class="h-3 w-full bg-emerald-600 absolute"></div>
+              <span class="relative z-10 text-sm -mt-11 drop-shadow">🎀</span>
+            </button>
+
+            <button type="button" onclick="openGift(event, this, '🌟 Estrela dos Desejos', 300)" class="rpg-btn relative w-13 h-14 bg-purple-500 rounded-xl border-2 border-purple-200 flex items-center justify-center cursor-pointer hover:scale-110 transition">
+              <div class="w-2.5 h-full bg-yellow-300 absolute"></div>
+              <div class="h-2.5 w-full bg-yellow-300 absolute"></div>
+              <span class="relative z-10 text-sm -mt-13 drop-shadow">🎀</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linha inferior: Boneco de neve interativo e Mesa da Ceia -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+
+      <!-- Boneco de neve -->
+      <div class="lg:col-span-4 flex flex-col items-center relative">
+        <div id="snowmanBubble" class="speech-bubble mb-2 bg-sky-50 text-sky-950 font-bold px-4 py-2 rounded-2xl shadow-lg border-3 border-sky-400 text-center text-xs sm:text-sm">
+          ⛄ Clique na minha mão verde ou vermelha!
+        </div>
+
+        <div id="snowmanContainer" class="w-60 sm:w-68 transition-all">
+          <svg viewBox="0 0 280 300" class="w-full h-auto drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)]">
+            <ellipse cx="140" cy="285" rx="75" ry="12" fill="rgba(15, 23, 42, 0.45)" />
+            <circle cx="140" cy="222" r="62" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
+            <circle cx="140" cy="202" r="4.5" fill="#1e293b" />
+            <circle cx="140" cy="224" r="4.5" fill="#1e293b" />
+            <circle cx="140" cy="246" r="4.5" fill="#1e293b" />
+            <circle id="snowBodyMid" cx="140" cy="142" r="46" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
+
+            <!-- Mão esquerda (feliz) -->
+            <g onclick="setSnowmanMood('happy')" class="hand-btn">
+              <circle cx="45" cy="115" r="36" fill="transparent" />
+              <line x1="96" y1="138" x2="45" y2="115" stroke="#78350f" stroke-width="7" stroke-linecap="round" />
+              <line x1="58" y1="120" x2="42" y2="100" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <line x1="55" y1="120" x2="36" y2="128" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <circle cx="45" cy="115" r="15" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+              <text x="45" y="120" font-size="14" text-anchor="middle">😊</text>
+            </g>
+
+            <!-- Mão direita (brava) -->
+            <g onclick="setSnowmanMood('angry')" class="hand-btn">
+              <circle cx="235" cy="115" r="36" fill="transparent" />
+              <line x1="184" y1="138" x2="235" y2="115" stroke="#78350f" stroke-width="7" stroke-linecap="round" />
+              <line x1="222" y1="120" x2="238" y2="100" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <line x1="225" y1="120" x2="244" y2="128" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+              <circle cx="235" cy="115" r="15" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
+              <text x="235" y="120" font-size="14" text-anchor="middle">😠</text>
+            </g>
+
+            <path d="M104,104 Q140,118 176,104" stroke="#dc2626" stroke-width="14" stroke-linecap="round" fill="none" />
+            <rect x="152" y="106" width="14" height="36" rx="5" fill="#b91c1c" />
+            <circle id="snowHead" cx="140" cy="74" r="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+
+            <g id="angrySteam" class="hidden">
+              <circle cx="98" cy="68" r="7" fill="#e2e8f0" class="steam-particle" style="--dx: -18px;" />
+              <circle cx="182" cy="68" r="7" fill="#e2e8f0" class="steam-particle" style="--dx: 18px;" />
+            </g>
+
+            <circle id="snowCheekL" cx="122" cy="78" r="6" fill="#fda4af" opacity="0.7" />
+            <circle id="snowCheekR" cx="158" cy="78" r="6" fill="#fda4af" opacity="0.7" />
+
+            <g id="snowEyesNormal">
+              <circle cx="128" cy="66" r="4" fill="#0f172a" />
+              <circle cx="152" cy="66" r="4" fill="#0f172a" />
+            </g>
+
+            <g id="snowEyesHappy" class="hidden">
+              <path d="M122,68 Q128,59 134,68" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <path d="M146,68 Q152,59 158,68" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            </g>
+
+            <g id="snowBrowsAngry" class="hidden">
+              <line x1="120" y1="56" x2="136" y2="63" stroke="#991b1b" stroke-width="4" stroke-linecap="round" />
+              <line x1="160" y1="56" x2="144" y2="63" stroke="#991b1b" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <polygon points="140,71 140,79 166,76" fill="#f97316" />
+            <path id="snowMouth" d="M128,87 Q140,94 152,87" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+            <rect x="108" y="39" width="64" height="8" rx="4" fill="#1e293b" />
+            <rect x="118" y="10" width="44" height="30" rx="4" fill="#0f172a" />
+            <rect x="118" y="32" width="44" height="6" fill="#dc2626" />
+          </svg>
+        </div>
+
+        <div class="flex gap-2.5 mt-1">
+          <button type="button" onclick="setSnowmanMood('happy')" class="rpg-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs border border-emerald-200 cursor-pointer">
+            👈 Mão Feliz
+          </button>
+          <button type="button" onclick="setSnowmanMood('angry')" class="rpg-btn px-3 py-1.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold text-xs border border-red-200 cursor-pointer">
+            Mão Brava 👉
+          </button>
+        </div>
+      </div>
+
+      <!-- Banquete / Ceia de Natal -->
+      <div class="lg:col-span-8 rpg-panel rounded-3xl p-4 sm:p-5 relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-amber-400/30">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🕯️</span>
+            <h2 class="font-pixel text-xs sm:text-sm text-amber-300">
+              BANQUETE DA CEIA
+            </h2>
+          </div>
+          <span id="feastInstruction" class="text-xs font-bold bg-amber-400/20 text-amber-200 px-3 py-1 rounded-xl border border-amber-400/40">
+            1º Escolha um prato • 2º Clique ou arraste até alguém!
+          </span>
+        </div>
+
+        <!-- Convidados com preferências de comida -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
+          <!-- Ana -->
+          <div onclick="feedPerson(0)" id="person-0" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-0" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Amo Açaí geladinho!"
+            </div>
+            <span class="text-[10px] bg-purple-950/90 text-purple-200 border border-purple-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍨 Açaí
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-0">40%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-0" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 40%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 0s;" id="avatar-0">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <path d="M26,35 C30,10 70,10 74,35 Z" fill="#dc2626" />
+                <circle cx="76" cy="34" r="6" fill="#fff" />
+                <rect x="24" y="31" width="52" height="8" rx="4" fill="#fff" />
+                <circle cx="50" cy="54" r="22" fill="#fed7aa" />
+                <path d="M28,50 C25,72 34,76 34,62" stroke="#78350f" stroke-width="6" fill="none" />
+                <path d="M72,50 C75,72 66,76 66,62" stroke="#78350f" stroke-width="6" fill="none" />
+                <circle cx="42" cy="51" r="3" fill="#1e293b" />
+                <circle cx="58" cy="51" r="3" fill="#1e293b" />
+                <path id="mouth-0" d="M43,62 Q50,69 57,62" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path d="M22,95 C22,78 78,78 78,95 Z" fill="#059669" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Ana <span class="text-[10px] text-sky-300 font-normal">(Adulta)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-0">Pratos: 0</span>
+          </div>
+
+          <!-- Lucas -->
+          <div onclick="feedPerson(1)" id="person-1" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-1" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Quero Peru assado!"
+            </div>
+            <span class="text-[10px] bg-amber-950/90 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍗 Peru Assado
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-1">30%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-1" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 30%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 0.35s;" id="avatar-1">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <path d="M26,35 C30,10 70,10 74,35 Z" fill="#059669" />
+                <circle cx="24" cy="34" r="6" fill="#fff" />
+                <rect x="24" y="31" width="52" height="8" rx="4" fill="#fff" />
+                <circle cx="50" cy="54" r="22" fill="#f5d0a9" />
+                <circle cx="42" cy="51" r="6" stroke="#1e293b" stroke-width="2" fill="none" />
+                <circle cx="58" cy="51" r="6" stroke="#1e293b" stroke-width="2" fill="none" />
+                <line x1="48" y1="51" x2="52" y2="51" stroke="#1e293b" stroke-width="2" />
+                <circle cx="42" cy="51" r="2.2" fill="#1e293b" />
+                <circle cx="58" cy="51" r="2.2" fill="#1e293b" />
+                <path id="mouth-1" d="M43,63 Q50,69 57,63" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path d="M22,95 C22,78 78,78 78,95 Z" fill="#dc2626" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Lucas <span class="text-[10px] text-sky-300 font-normal">(Adulto)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-1">Pratos: 0</span>
+          </div>
+
+          <!-- Vovó Clara -->
+          <div onclick="feedPerson(2)" id="person-2" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-2" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Adoro Panetone quentinho!"
+            </div>
+            <span class="text-[10px] bg-rose-950/90 text-rose-200 border border-rose-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍞 Panetone
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-2">50%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-2" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 50%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 0.7s;" id="avatar-2">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <circle cx="50" cy="22" r="11" fill="#e2e8f0" />
+                <circle cx="50" cy="52" r="22" fill="#fed7aa" />
+                <path d="M28,48 Q50,26 72,48" stroke="#f1f5f9" stroke-width="8" fill="none" />
+                <circle cx="42" cy="50" r="2.8" fill="#1e293b" />
+                <circle cx="58" cy="50" r="2.8" fill="#1e293b" />
+                <circle cx="36" cy="56" r="3.5" fill="#fda4af" />
+                <circle cx="64" cy="56" r="3.5" fill="#fda4af" />
+                <path id="mouth-2" d="M43,61 Q50,68 57,61" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path d="M22,95 C22,78 78,78 78,95 Z" fill="#b45309" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Vovó Clara <span class="text-[10px] text-amber-300 font-normal">(Idosa)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-2">Pratos: 0</span>
+          </div>
+
+          <!-- Leo -->
+          <div onclick="feedPerson(3)" id="person-3" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-3" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Quero Biscoito Natalino!"
+            </div>
+            <span class="text-[10px] bg-yellow-950/90 text-yellow-200 border border-yellow-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍪 Biscoito Natalino
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-3">45%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-3" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 45%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 1.05s;" id="avatar-3">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <circle cx="50" cy="56" r="21" fill="#fed7aa" />
+                <path d="M29,50 Q50,28 71,50 Q62,38 50,42 Q38,38 29,50 Z" fill="#92400e" />
+                <polygon points="50,24 53,30 59,31 54,35 55,41 50,38 45,41 46,35 41,31 47,30" fill="#facc15" />
+                <circle cx="42" cy="54" r="3" fill="#1e293b" />
+                <circle cx="58" cy="54" r="3" fill="#1e293b" />
+                <circle cx="36" cy="59" r="3.5" fill="#fda4af" />
+                <circle cx="64" cy="59" r="3.5" fill="#fda4af" />
+                <path id="mouth-3" d="M43,64 Q50,71 57,64" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path d="M25,95 C25,80 75,80 75,95 Z" fill="#2563eb" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Leo <span class="text-[10px] text-lime-300 font-normal">(Criança)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-3">Pratos: 0</span>
+          </div>
+
+          <!-- Bia -->
+          <div onclick="feedPerson(4)" id="person-4" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-4" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Eu amo Bolo de Natal!"
+            </div>
+            <span class="text-[10px] bg-pink-950/90 text-pink-200 border border-pink-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍰 Bolo de Natal
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-4">55%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-4" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 55%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 1.4s;" id="avatar-4">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <circle cx="28" cy="48" r="8" fill="#1e293b" />
+                <circle cx="72" cy="48" r="8" fill="#1e293b" />
+                <circle cx="31" cy="42" r="3.5" fill="#ec4899" />
+                <circle cx="69" cy="42" r="3.5" fill="#ec4899" />
+                <circle cx="50" cy="56" r="20" fill="#f5d0a9" />
+                <circle cx="42" cy="54" r="3" fill="#1e293b" />
+                <circle cx="58" cy="54" r="3" fill="#1e293b" />
+                <circle cx="37" cy="59" r="3.5" fill="#fda4af" />
+                <circle cx="63" cy="59" r="3.5" fill="#fda4af" />
+                <path id="mouth-4" d="M43,64 Q50,71 57,64" stroke="#991b1b" stroke-width="3" fill="none" stroke-linecap="round" />
+                <path d="M25,95 C25,80 75,80 75,95 Z" fill="#db2777" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Bia <span class="text-[10px] text-lime-300 font-normal">(Criança)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-4">Pratos: 0</span>
+          </div>
+
+          <!-- Vovô Pedro -->
+          <div onclick="feedPerson(5)" id="person-5" class="guest-card cursor-pointer bg-slate-800/85 hover:bg-slate-700/90 border-2 border-amber-300/30 hover:border-amber-300 rounded-2xl p-2 sm:p-2.5 flex flex-col items-center transition relative">
+            <div id="bubble-5" class="min-h-[26px] text-[10px] sm:text-xs font-bold text-amber-200 text-center mb-1 leading-tight">
+              "Quero Chocolate Quente!"
+            </div>
+            <span class="text-[10px] bg-orange-950/90 text-orange-200 border border-orange-400/40 px-2 py-0.5 rounded-full mb-1 font-bold">
+              Fav: 🍫 Chocolate Quente
+            </span>
+            <div class="w-full max-w-[95px] mb-1">
+              <div class="flex justify-between text-[9px] font-bold text-emerald-300 mb-0.5">
+                <span>ALEGRIA</span>
+                <span id="pct-5">50%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full p-0.5 border border-emerald-400/50">
+                <div id="bar-5" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 50%;"></div>
+              </div>
+            </div>
+            <div class="w-15 h-15 sm:w-18 sm:h-18 relative guest-idle" style="animation-delay: 1.75s;" id="avatar-5">
+              <svg viewBox="0 0 100 100" class="w-14 h-14 sm:w-16 sm:h-16">
+                <circle cx="50" cy="54" r="21" fill="#fed7aa" />
+                <path d="M29,48 Q35,34 45,38 M71,48 Q65,34 55,38" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" fill="none" />
+                <circle cx="42" cy="51" r="5.5" stroke="#cbd5e1" stroke-width="2" fill="none" />
+                <circle cx="58" cy="51" r="5.5" stroke="#cbd5e1" stroke-width="2" fill="none" />
+                <line x1="47.5" y1="51" x2="52.5" y2="51" stroke="#cbd5e1" stroke-width="2" />
+                <circle cx="42" cy="51" r="2.2" fill="#1e293b" />
+                <circle cx="58" cy="51" r="2.2" fill="#1e293b" />
+                <path d="M34,60 Q50,78 66,60 Q50,67 34,60 Z" fill="#f1f5f9" />
+                <path id="mouth-5" d="M44,63 Q50,68 56,63" stroke="#991b1b" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <path d="M24,95 C24,80 76,80 76,95 Z" fill="#4f46e5" />
+              </svg>
+            </div>
+            <span class="font-bold text-xs text-white">Vovô Pedro <span class="text-[10px] text-amber-300 font-normal">(Idoso)</span></span>
+            <span class="text-[10px] text-amber-300 font-semibold" id="count-5">Pratos: 0</span>
+          </div>
+        </div>
+
+        <!-- Mesa de comidas variadas incluindo Açaí -->
+        <div class="bg-gradient-to-b from-amber-700 via-amber-800 to-amber-950 border-t-8 border-red-600 rounded-2xl p-3 shadow-inner relative">
+          <div class="flex justify-between items-center text-[11px] font-bold text-amber-200 mb-2 px-1">
+            <span>🕯️ MESA DO BANQUETE</span>
+            <span class="text-emerald-300">+100 XP • +180 XP no prato favorito!</span>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2" id="foodTable">
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍗', 'Peru Assado')" onclick="selectFood('🍗', 'Peru Assado', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍗</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Peru</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍨', 'Açaí')" onclick="selectFood('🍨', 'Açaí', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍨</span>
+              <span class="text-[11px] font-bold mt-0.5 text-purple-200">Açaí</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍞', 'Panetone')" onclick="selectFood('🍞', 'Panetone', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍞</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Panetone</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🥧', 'Rabanada')" onclick="selectFood('🥧', 'Rabanada', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🥧</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Rabanada</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍪', 'Biscoito Natalino')" onclick="selectFood('🍪', 'Biscoito Natalino', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍪</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Biscoito</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍰', 'Bolo de Natal')" onclick="selectFood('🍰', 'Bolo de Natal', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍰</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Bolo</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🥗', 'Salpicão')" onclick="selectFood('🥗', 'Salpicão', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🥗</span>
+              <span class="text-[11px] font-bold mt-0.5 text-emerald-200">Salpicão</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍋', 'Torta de Limão')" onclick="selectFood('🍋', 'Torta de Limão', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍋</span>
+              <span class="text-[11px] font-bold mt-0.5 text-lime-200">Torta Limão</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍇', 'Uvas Doces')" onclick="selectFood('🍇', 'Uvas Doces', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍇</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Frutas</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍫', 'Chocolate Quente')" onclick="selectFood('🍫', 'Chocolate Quente', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍫</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Choco Quente</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🥟', 'Empadinha')" onclick="selectFood('🥟', 'Empadinha', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🥟</span>
+              <span class="text-[11px] font-bold mt-0.5 text-amber-100">Empadinha</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍮', 'Pudim de Leite')" onclick="selectFood('🍮', 'Pudim de Leite', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍮</span>
+              <span class="text-[11px] font-bold mt-0.5 text-yellow-200">Pudim</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🍓', 'Morangos')" onclick="selectFood('🍓', 'Morangos', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🍓</span>
+              <span class="text-[11px] font-bold mt-0.5 text-rose-200">Morangos</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🧁', 'Cupcake Festivo')" onclick="selectFood('🧁', 'Cupcake Festivo', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🧁</span>
+              <span class="text-[11px] font-bold mt-0.5 text-pink-200">Cupcake</span>
+            </button>
+
+            <button type="button" draggable="true" ondragstart="dragFood(event, '🥤', 'Suco Tropical')" onclick="selectFood('🥤', 'Suco Tropical', this)" class="food-btn rpg-btn flex flex-col items-center justify-center p-2 rounded-xl bg-amber-950/70 hover:bg-amber-600/40 border-2 border-amber-400/30 cursor-pointer">
+              <span class="text-2xl sm:text-3xl">🥤</span>
+              <span class="text-[11px] font-bold mt-0.5 text-cyan-200">Suco</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Chão nevado com duendes correndo -->
+  <div class="fixed bottom-0 left-0 right-0 h-20 z-30 pointer-events-none overflow-hidden">
+    <div class="absolute bottom-0 w-full h-12 bg-gradient-to-t from-sky-100 to-white rounded-t-[100%] shadow-[0_-6px_22px_rgba(255,255,255,0.45)]"></div>
+
+    <div onclick="clickElf(this)" class="elf-runner-right bottom-5 pointer-events-auto cursor-pointer" style="animation-duration: 9.5s;" title="Clique no Duende!">
+      <svg width="64" height="68" viewBox="0 0 70 75">
+        <line x1="30" y1="52" x2="18" y2="68" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+        <line x1="40" y1="52" x2="54" y2="66" stroke="#16a34a" stroke-width="6" stroke-linecap="round" />
+        <ellipse cx="15" cy="69" rx="7" ry="4" fill="#fbbf24" />
+        <ellipse cx="57" cy="67" rx="7" ry="4" fill="#fbbf24" />
+        <polygon points="35,28 20,54 50,54" fill="#16a34a" />
+        <rect x="23" y="44" width="24" height="5" fill="#1e293b" />
+        <circle cx="35" cy="22" r="11" fill="#fed7aa" />
+        <polygon points="23,21 16,17 23,25" fill="#fed7aa" />
+        <circle cx="39" cy="20" r="2" fill="#0f172a" />
+        <path d="M36,25 Q40,29 43,25" stroke="#991b1b" stroke-width="2" fill="none" />
+        <polygon points="22,16 48,16 30,2" fill="#dc2626" />
+        <circle cx="30" cy="2" r="3.5" fill="#facc15" />
+      </svg>
+    </div>
+
+    <div onclick="clickElf(this)" class="elf-runner-left bottom-4 pointer-events-auto cursor-pointer" style="animation-duration: 12s; animation-delay: 1.5s;" title="Clique no Duende!">
+      <svg width="60" height="64" viewBox="0 0 70 75">
+        <line x1="30" y1="52" x2="18" y2="68" stroke="#16a34a" stroke-width="6" stroke-linecap="round" />
+        <line x1="40" y1="52" x2="54" y2="66" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+        <ellipse cx="15" cy="69" rx="7" ry="4" fill="#ef4444" />
+        <ellipse cx="57" cy="67" rx="7" ry="4" fill="#ef4444" />
+        <polygon points="35,28 20,54 50,54" fill="#dc2626" />
+        <rect x="23" y="44" width="24" height="5" fill="#fbbf24" />
+        <circle cx="35" cy="22" r="11" fill="#f5d0a9" />
+        <circle cx="39" cy="20" r="2" fill="#0f172a" />
+        <path d="M36,25 Q40,29 43,25" stroke="#991b1b" stroke-width="2" fill="none" />
+        <polygon points="22,16 48,16 32,2" fill="#16a34a" />
+        <circle cx="32" cy="2" r="3.5" fill="#ffffff" />
+      </svg>
+    </div>
+
+    <div onclick="clickElf(this)" class="elf-runner-right bottom-3 pointer-events-auto cursor-pointer" style="animation-duration: 8s; animation-delay: 4s;" title="Clique no Duende!">
+      <svg width="58" height="62" viewBox="0 0 70 75">
+        <line x1="30" y1="52" x2="18" y2="68" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+        <line x1="40" y1="52" x2="54" y2="66" stroke="#16a34a" stroke-width="6" stroke-linecap="round" />
+        <polygon points="35,28 20,54 50,54" fill="#059669" />
+        <circle cx="35" cy="22" r="11" fill="#fed7aa" />
+        <circle cx="39" cy="20" r="2" fill="#0f172a" />
+        <polygon points="22,16 48,16 35,2" fill="#f59e0b" />
+        <rect x="44" y="34" width="14" height="14" rx="2" fill="#ec4899" />
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    // Pontuação e nível do jogo
+    let spiritXP = 0;
+    let spiritLevel = 1;
+
+    function addSpiritXP(amount, sourceElement, labelText) {
+      spiritXP += amount;
+      const newLevel = Math.floor(spiritXP / 500) + 1;
+      if (newLevel > spiritLevel) {
+        spiritLevel = newLevel;
+        playSfx('levelup');
+      }
+      document.getElementById('scoreDisplay').textContent = `${spiritXP} XP`;
+      document.getElementById('spiritLevelBadge').textContent = `NV. ${spiritLevel}`;
+
+      const progress = ((spiritXP % 500) / 500) * 100;
+      document.getElementById('spiritBar').style.width = `${Math.max(12, progress)}%`;
+
+      if (sourceElement) {
+        spawnFloatingPopup(sourceElement, labelText || `+${amount} XP ✨`);
+      }
+    }
+
+    function spawnFloatingPopup(targetElement, text) {
+      const rect = targetElement.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.textContent = text;
+      el.className = 'xp-popup fixed z-50 text-base sm:text-lg font-extrabold text-amber-300';
+      el.style.left = `${rect.left + rect.width / 2 - 35}px`;
+      el.style.top = `${rect.top + 8}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    // Neve colorida caindo no canvas
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    const snowColors = [
+      '#ff6b8b', '#38bdf8', '#facc15', '#4ade80',
+      '#c084fc', '#fb7185', '#22d3ee', '#ffffff'
+    ];
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createSnowflakes() {
+      const count = Math.min(135, Math.floor(window.innerWidth / 9));
+      snowflakes = [];
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          radius: Math.random() * 4 + 2.5,
+          speedY: Math.random() * 1.6 + 0.75,
+          speedX: (Math.random() - 0.5) * 0.9,
+          color: snowColors[Math.floor(Math.random() * snowColors.length)],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.04
+        });
+      }
+    }
+    createSnowflakes();
+
+    function drawSnowflake(flake) {
+      ctx.save();
+      ctx.translate(flake.x, flake.y);
+      ctx.rotate(flake.angle);
+      ctx.fillStyle = flake.color;
+      ctx.shadowColor = flake.color;
+      ctx.shadowBlur = 9;
+
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, flake.radius * 1.45);
+      }
+      ctx.strokeStyle = flake.color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, flake.radius * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let flake of snowflakes) {
+        flake.y += flake.speedY;
+        flake.x += flake.speedX + Math.sin(flake.angle) * 0.3;
+        flake.angle += flake.spin;
+
+        if (flake.y > canvas.height + 10) {
+          flake.y = -10;
+          flake.x = Math.random() * canvas.width;
+        }
+        if (flake.x > canvas.width + 10) flake.x = -10;
+        if (flake.x < -10) flake.x = canvas.width + 10;
+
+        drawSnowflake(flake);
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    // Voz real via Web Speech API + efeitos sonoros e música via Web Audio API
+    let availableVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    loadVoices();
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakRealVoice(text, { pitch = 1.0, rate = 1.0, preferMale = false } = {}) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'pt-BR';
+        utterance.pitch = pitch;
+        utterance.rate = rate;
+        utterance.volume = 1.0;
+
+        const ptVoices = availableVoices.filter(v => v.lang.toLowerCase().includes('pt'));
+        if (ptVoices.length > 0) {
+          if (preferMale) {
+            const maleVoice = ptVoices.find(v =>
+              /daniel|felipe|ricardo|male|masculin|google português/i.test(v.name)
+            );
+            utterance.voice = maleVoice || ptVoices[0];
+          } else {
+            utterance.voice = ptVoices[0];
+          }
+        }
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        // Ignora caso o navegador não permita síntese de voz
+      }
+    }
+
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSfx(type) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (type === 'bells') {
+        [1318.5, 1567.98, 2093.0, 1567.98, 2093.0].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.35);
+        });
+      } else if (type === 'happy') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.25);
+        });
+      } else if (type === 'angry') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } else if (type === 'eat') {
+        [320, 440, 580].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.14);
+        });
+      } else if (type === 'levelup') {
+        [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.3);
+        });
+      }
+    }
+
+    const NOTES = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+      G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25, REST: 0
+    };
+
+    const jingleBells = [
+      ['E4', 250], ['E4', 250], ['E4', 500],
+      ['E4', 250], ['E4', 250], ['E4', 500],
+      ['E4', 250], ['G4', 250], ['C4', 360], ['D4', 150], ['E4', 800],
+      ['F4', 250], ['F4', 250], ['F4', 360], ['F4', 150],
+      ['F4', 250], ['E4', 250], ['E4', 250], ['E4', 130], ['E4', 130],
+      ['E4', 250], ['D4', 250], ['D4', 250], ['E4', 250], ['D4', 500], ['G4', 500],
+      ['REST', 280]
+    ];
+
+    function playMusicNote(freq, durationMs) {
+      if (!audioCtx || freq === 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + durationMs / 1000);
+    }
+
+    function stepMusic() {
+      if (!isPlayingMusic) return;
+      const [noteName, dur] = jingleBells[noteIndex];
+      playMusicNote(NOTES[noteName], dur * 0.9);
+      noteIndex = (noteIndex + 1) % jingleBells.length;
+      musicTimer = setTimeout(stepMusic, dur);
+    }
+
+    const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function startMusic() {
+      ensureAudioContext();
+      if (!isPlayingMusic) {
+        isPlayingMusic = true;
+        musicIcon.textContent = '🎵';
+        musicLabel.textContent = 'Música: ON';
+        toggleMusicBtn.classList.remove('from-red-500', 'to-red-700', 'border-red-300');
+        toggleMusicBtn.classList.add('from-emerald-500', 'to-emerald-700', 'border-emerald-300');
+        stepMusic();
+      }
+    }
+
+    function stopMusic() {
+      isPlayingMusic = false;
+      clearTimeout(musicTimer);
+      musicIcon.textContent = '🔇';
+      musicLabel.textContent = 'Música: OFF';
+      toggleMusicBtn.classList.remove('from-emerald-500', 'to-emerald-700', 'border-emerald-300');
+      toggleMusicBtn.classList.add('from-red-500', 'to-red-700', 'border-red-300');
+    }
+
+    toggleMusicBtn.addEventListener('click', () => {
+      if (isPlayingMusic) stopMusic();
+      else startMusic();
+    });
+
+    document.body.addEventListener('pointerdown', function unlockAudio() {
+      if (!isPlayingMusic) startMusic();
+      document.body.removeEventListener('pointerdown', unlockAudio);
+    }, { once: true });
+
+    // Boneco de neve feliz / bravo
+    function setSnowmanMood(mood) {
+      const container = document.getElementById('snowmanContainer');
+      const bubble = document.getElementById('snowmanBubble');
+      const head = document.getElementById('snowHead');
+      const bodyMid = document.getElementById('snowBodyMid');
+      const cheekL = document.getElementById('snowCheekL');
+      const cheekR = document.getElementById('snowCheekR');
+      const eyesNormal = document.getElementById('snowEyesNormal');
+      const eyesHappy = document.getElementById('snowEyesHappy');
+      const browsAngry = document.getElementById('snowBrowsAngry');
+      const angrySteam = document.getElementById('angrySteam');
+      const mouth = document.getElementById('snowMouth');
+
+      container.classList.remove('snowman-happy', 'snowman-angry');
+
+      if (mood === 'happy') {
+        container.classList.add('snowman-happy');
+        bubble.textContent = '😄 Ebaaa! Estou super feliz! Feliz Natal!';
+        bubble.className = 'speech-bubble mb-2 bg-emerald-100 text-emerald-950 font-bold px-4 py-2 rounded-2xl shadow-lg border-3 border-emerald-500 text-center text-xs sm:text-sm';
+
+        head.setAttribute('fill', '#ffffff');
+        bodyMid.setAttribute('fill', '#f8fafc');
+        cheekL.setAttribute('fill', '#fb7185');
+        cheekR.setAttribute('fill', '#fb7185');
+
+        eyesNormal.classList.add('hidden');
+        eyesHappy.classList.remove('hidden');
+        browsAngry.classList.add('hidden');
+        angrySteam.classList.add('hidden');
+
+        mouth.setAttribute('d', 'M122,84 Q140,103 158,84');
+        mouth.setAttribute('stroke', '#059669');
+        mouth.setAttribute('fill', '#fca5a5');
+
+        playSfx('happy');
+        speakRealVoice('Eba! Estou super feliz!', { pitch: 1.35, rate: 1.1 });
+        addSpiritXP(50, container, '+50 XP 💖');
+      } else if (mood === 'angry') {
+        container.classList.add('snowman-angry');
+        bubble.textContent = '😡 Grrr! Não aperte minha mão direita! Estou bravo!';
+        bubble.className = 'speech-bubble mb-2 bg-red-100 text-red-950 font-bold px-4 py-2 rounded-2xl shadow-lg border-3 border-red-600 text-center text-xs sm:text-sm';
+
+        head.setAttribute('fill', '#fecaca');
+        bodyMid.setAttribute('fill', '#fee2e2');
+        cheekL.setAttribute('fill', '#dc2626');
+        cheekR.setAttribute('fill', '#dc2626');
+
+        eyesNormal.classList.remove('hidden');
+        eyesHappy.classList.add('hidden');
+        browsAngry.classList.remove('hidden');
+        angrySteam.classList.remove('hidden');
+
+        mouth.setAttribute('d', 'M124,95 Q140,81 156,95');
+        mouth.setAttribute('stroke', '#991b1b');
+        mouth.setAttribute('fill', 'none');
+
+        playSfx('angry');
+        speakRealVoice('Grrr! Estou muito bravo!', { pitch: 0.65, rate: 1.15, preferMale: true });
+        spawnFloatingPopup(container, '💢 Grrr!');
+      }
+    }
+
+    // Papai Noel falando Ho Ho Ho
+    const santaLines = [
+      {
+        display: '🎅 "Ho! Ho! Ho! Feliz Natal a todos!"',
+        speech: 'Ho! Ho! Ho! Feliz Natal a todos!'
+      },
+      {
+        display: '🎅 "Ho! Ho! Ho! Que banquete maravilhoso!"',
+        speech: 'Ho! Ho! Ho! Que banquete maravilhoso!'
+      },
+      {
+        display: '🎅 "Ho! Ho! Ho! Trouxe muitos presentes no trenó!"',
+        speech: 'Ho! Ho! Ho! Trouxe muitos presentes no trenó!'
+      }
+    ];
+    let santaIdx = 0;
+
+    function triggerSanta(withVoice = true) {
+      const santaText = document.getElementById('santaText');
+      const santaBubble = document.getElementById('santaBubble');
+      const current = santaLines[santaIdx];
+      santaIdx = (santaIdx + 1) % santaLines.length;
+
+      santaText.textContent = current.display;
+      santaBubble.classList.remove('speech-bubble');
+      void santaBubble.offsetWidth;
+      santaBubble.classList.add('speech-bubble');
+
+      if (withVoice) {
+        playSfx('bells');
+        setTimeout(() => {
+          speakRealVoice(current.speech, { pitch: 0.55, rate: 0.88, preferMale: true });
+        }, 280);
+        addSpiritXP(75, document.getElementById('santaSleigh'), '🎅 Ho Ho Ho! +75 XP');
+      }
+    }
+
+    setInterval(() => {
+      const santaText = document.getElementById('santaText');
+      santaIdx = (santaIdx + 1) % santaLines.length;
+      santaText.textContent = santaLines[santaIdx].display;
+    }, 8000);
+
+    // Árvore de Natal falante e presentes
+    const treePhrases = [
+      '🎄 "Feliz Natal! Que brilhe a magia!"',
+      '🎄 "Feliz Natal! Abra os presentes aqui embaixo!"',
+      '🎄 "Feliz Natal a toda a família!"'
+    ];
+    let treeIdx = 0;
+
+    function triggerTree() {
+      const treeText = document.getElementById('treeText');
+      const treeBubble = document.getElementById('treeBubble');
+      treeIdx = (treeIdx + 1) % treePhrases.length;
+      treeText.textContent = treePhrases[treeIdx];
+
+      treeBubble.classList.remove('speech-bubble');
+      void treeBubble.offsetWidth;
+      treeBubble.classList.add('speech-bubble');
+
+      playSfx('happy');
+      speakRealVoice('Feliz Natal!', { pitch: 1.3, rate: 1.0 });
+      addSpiritXP(60, treeBubble, '🎄 +60 XP');
+    }
+
+    function openGift(event, btnElement, prizeText, xpBonus) {
+      event.stopPropagation();
+      btnElement.classList.remove('gift-opened-anim');
+      void btnElement.offsetWidth;
+      btnElement.classList.add('gift-opened-anim');
+
+      const treeText = document.getElementById('treeText');
+      treeText.textContent = `🎁 Você abriu: ${prizeText}!`;
+
+      playSfx('happy');
+      speakRealVoice(`Feliz Natal! Você ganhou ${prizeText}!`, { pitch: 1.25, rate: 1.05 });
+      addSpiritXP(xpBonus, btnElement, `🎁 +${xpBonus} XP`);
+    }
+
+    // Duendes correndo
+    function clickElf(elfEl) {
+      playSfx('bells');
+      speakRealVoice('Feliz Natal!', { pitch: 1.55, rate: 1.2 });
+      addSpiritXP(40, elfEl, '🔔 +40 XP');
+    }
+
+    // Alimentar convidados com preferências de comida
+    const GUEST_COUNT = 6;
+    let selectedFood = { emoji: '🍗', name: 'Peru Assado' };
+    const eatenCounts = Array(GUEST_COUNT).fill(0);
+    const guestJoy = [40, 30, 50, 45, 55, 50];
+    const guestFavorites = [
+      'Açaí',
+      'Peru Assado',
+      'Panetone',
+      'Biscoito Natalino',
+      'Bolo de Natal',
+      'Chocolate Quente'
+    ];
+
+    const favoriteComments = [
+      'UAAAU! Meu prato favorito!! 🤩💜',
+      'É exatamente o que eu mais amo! 😍✨',
+      'Acertou em cheio! Delícia suprema! 🌟'
+    ];
+
+    const deliciousComments = [
+      'Hummm! Que delícia! 😋',
+      'Nham nham! Maravilhoso! 😍',
+      'O melhor Natal de todos! 🤤',
+      'Estava divino, obrigado! ✨',
+      'Quero repetir esse prato! 🎄'
+    ];
+
+    function selectFood(emoji, name, btnEl) {
+      selectedFood = { emoji, name };
+      document.querySelectorAll('.food-btn').forEach(b => {
+        b.classList.remove('border-amber-300', 'bg-amber-500/50', 'scale-105');
+        b.classList.add('border-amber-400/30');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('border-amber-400/30');
+        btnEl.classList.add('border-amber-300', 'bg-amber-500/50', 'scale-105');
+      }
+      document.getElementById('feastInstruction').innerHTML =
+        `Prato na mão: <b>${emoji} ${name}</b> — Clique em uma pessoa!`;
+    }
+
+    function dragFood(ev, emoji, name) {
+      selectedFood = { emoji, name };
+      ev.dataTransfer.setData('text/plain', name);
+    }
+
+    for (let idx = 0; idx < GUEST_COUNT; idx++) {
+      const card = document.getElementById(`person-${idx}`);
+      if (!card) continue;
+      card.addEventListener('dragover', e => {
+        e.preventDefault();
+        card.classList.add('border-amber-300', 'bg-slate-700');
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('border-amber-300', 'bg-slate-700');
+      });
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        card.classList.remove('border-amber-300', 'bg-slate-700');
+        feedPerson(idx);
+      });
+    }
+
+    function feedPerson(personIdx) {
+      if (!selectedFood) {
+        selectFood('🍗', 'Peru Assado', document.querySelector('.food-btn'));
+      }
+
+      const avatar = document.getElementById(`avatar-${personIdx}`);
+      const bubble = document.getElementById(`bubble-${personIdx}`);
+      const countEl = document.getElementById(`count-${personIdx}`);
+      const barEl = document.getElementById(`bar-${personIdx}`);
+      const pctEl = document.getElementById(`pct-${personIdx}`);
+      const mouth = document.getElementById(`mouth-${personIdx}`);
+
+      avatar.classList.remove('person-chewing');
+      void avatar.offsetWidth;
+      avatar.classList.add('person-chewing');
+
+      const isFavorite = guestFavorites[personIdx] === selectedFood.name;
+      const joyGain = isFavorite ? 35 : 20;
+      const xpGain = isFavorite ? 180 : 100;
+
+      avatar.classList.remove('person-celebrate');
+      void avatar.offsetWidth;
+      if (isFavorite) {
+        avatar.classList.add('person-celebrate');
+      }
+
+      if (mouth) {
+        mouth.setAttribute('d', isFavorite ? 'M41,61 Q50,74 59,61' : 'M42,62 Q50,71 58,62');
+        setTimeout(() => {
+          mouth.setAttribute('d', 'M43,62 Q50,69 57,62');
+        }, 1200);
+      }
+
+      eatenCounts[personIdx]++;
+      guestJoy[personIdx] = Math.min(100, guestJoy[personIdx] + joyGain);
+      barEl.style.width = `${guestJoy[personIdx]}%`;
+      pctEl.textContent = `${guestJoy[personIdx]}%`;
+      countEl.textContent = `Pratos: ${eatenCounts[personIdx]} (${selectedFood.emoji})`;
+
+      const comment = isFavorite
+        ? favoriteComments[Math.floor(Math.random() * favoriteComments.length)]
+        : deliciousComments[Math.floor(Math.random() * deliciousComments.length)];
+      bubble.textContent = `${selectedFood.emoji} ${comment}`;
+
+      playSfx(isFavorite ? 'happy' : 'eat');
+      addSpiritXP(
+        xpGain,
+        avatar,
+        isFavorite ? `💖 FAVORITO! +${xpGain} XP!` : `${selectedFood.emoji} +${xpGain} XP!`
+      );
+    }
+
+    selectFood('🍗', 'Peru Assado', document.querySelector('.food-btn'));
+
+    window.onload = function () {
+      animateSnow();
+    };
+  </script>
+</body>
+</html>
